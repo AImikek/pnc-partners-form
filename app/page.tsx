@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { sponsorApplication, vendorApplication } from "./brand-applications";
 
 const LOGO_URL = "/PNCLogo_final.png";
 
 const ROLE_OPTIONS = [
-  { value: "Sponsor / Vendor", emoji: "🤝", label: "Sponsor / Vendor" },
   { value: "Venue", emoji: "📍", label: "Venue" },
   { value: "Instructor / Fitness", emoji: "⚡", label: "Instructor / Fitness" },
   { value: "DJ", emoji: "🎧", label: "DJ" },
@@ -27,10 +27,9 @@ const BUSINESS_TYPES = [
 
 const BUDGET_OPTIONS = ["$0–$500", "$500–$5,000", "$5,000–$50,000", "$50,000+"];
 
-const SPONSOR_ROLES = new Set(["Sponsor / Vendor", "Agency"]);
 const SOCIAL_ROLES = new Set([
   "Influencer / Promoter", "Instructor / Fitness", "DJ", "Host",
-  "Community / Run Club", "Creative (Photo / Video)", "Sponsor / Vendor", "Agency",
+  "Community / Run Club", "Creative (Photo / Video)", "Agency",
 ]);
 
 type FormData = {
@@ -103,6 +102,12 @@ function ChipSelect({
 }) {
   return (
     <div className="flex flex-wrap gap-2">
+      <a href={sponsorApplication} className="rounded-full border border-[#5BC8F5]/30 bg-white px-4 py-2.5 text-sm font-bold text-[#1a2744] hover:border-[#5BC8F5]">
+        🤝 Sponsor
+      </a>
+      <a href={vendorApplication} className="rounded-full border border-[#5BC8F5]/30 bg-white px-4 py-2.5 text-sm font-bold text-[#1a2744] hover:border-[#5BC8F5]">
+        🛍️ Vendor
+      </a>
       {options.map((opt) => (
         <button
           key={opt.value}
@@ -274,7 +279,6 @@ export default function Page() {
     }
   }
 
-  const isSponsor = SPONSOR_ROLES.has(form.partnerType);
   const hasSocial = SOCIAL_ROLES.has(form.partnerType);
 
   if (submitted) {
@@ -388,7 +392,7 @@ export default function Page() {
                 <h2 className="mb-1 text-xl font-black text-[#1a2744]" style={{ fontFamily: "'Nunito', sans-serif" }}>
                   Contact Info
                 </h2>
-                <p className="text-sm text-[#1a2744]/40 font-semibold">How we'll reach you to confirm your spot.</p>
+                <p className="text-sm text-[#1a2744]/40 font-semibold">How we’ll reach you to confirm your spot.</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
@@ -503,7 +507,7 @@ export default function Page() {
                 </h2>
                 <p className="text-sm text-[#1a2744]/40 font-semibold">Almost done — a few final details so we can plan around you.</p>
               </div>
-              {isSponsor && (
+              {form.partnerType === "Agency" && (
                 <>
                   <Field label="What category best describes your business?">
                     <div className="mt-2">

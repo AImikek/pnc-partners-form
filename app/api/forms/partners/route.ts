@@ -1,10 +1,23 @@
 import { NextResponse } from "next/server";
+import { brandApplicationFor } from "../../../brand-applications";
 
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
 const AIRTABLE_TOKEN = process.env.AIRTABLE_TOKEN;
 const AIRTABLE_SPONSOR_TABLE = process.env.AIRTABLE_SPONSOR_TABLE;
 
 export async function POST(req: Request) {
+  const data = await req.json().catch(() => null);
+  if (typeof data?.partnerType !== "string" || !data.partnerType.trim()) {
+    return NextResponse.json({ error: "Choose a partner role." }, { status: 400 });
+  }
+  const applicationUrl = brandApplicationFor(data.partnerType);
+  if (applicationUrl) {
+    // Older, already-open forms can still post the retired combined role.
+    return NextResponse.json(
+      { error: `Please complete the current Miami application at ${applicationUrl}`, applicationUrl },
+      { status: 422 }
+    );
+  }
   if (!AIRTABLE_BASE_ID || !AIRTABLE_TOKEN || !AIRTABLE_SPONSOR_TABLE) {
     console.error("Missing Airtable env vars:", {
       AIRTABLE_BASE_ID: !!AIRTABLE_BASE_ID,
@@ -18,15 +31,13 @@ export async function POST(req: Request) {
   }
 
   try {
-    const data = await req.json();
-
     // Log exactly what we're hitting so you can verify in Vercel function logs
     console.log("Airtable target:", {
       baseId: AIRTABLE_BASE_ID,
       table: AIRTABLE_SPONSOR_TABLE,
     });
 
-    const fields: Record<string, any> = {
+    const fields: Record<string, unknown> = {
   "First Name": data.firstName || "",
   "Last Name": data.lastName || "",
   "Email": data.email || "",
